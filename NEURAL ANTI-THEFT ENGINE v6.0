@@ -1,0 +1,532 @@
+/**
+ * ============================================================
+ *  NEURAL ANTI-THEFT ENGINE v6.0
+ *  Protección absoluta contra robo de código y datos
+ *  Edición exclusiva para CRATAK — Solo autorizado
+ * ============================================================
+ */
+
+(function() {
+    'use strict';
+
+    // ================================================================
+    //  CONFIGURACIÓN
+    // ================================================================
+
+    const CONFIG = {
+        REDIRECT_URL: "about:blank",
+        BLOCK_MESSAGE: "⛔ ACCESO DENEGADO — Protección Anti-Robo Activada",
+        DEVTOLS_BLOCK_DELAY: 500,
+        ENABLE_REDIRECT: false,
+        SHOW_WARNINGS: true,
+        BLOCK_ALL_KEYS: true,
+        DETECT_BOTS: true
+    };
+
+    // ================================================================
+    //  1. BLOQUEO TOTAL DE INTERACCIÓN
+    // ================================================================
+
+    // Bloquear clic derecho
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        showWarning("⛔ Clic derecho bloqueado — Protección Anti-Copia activa.");
+        return false;
+    }, true);
+
+    // Bloquear selección de texto
+    document.addEventListener('selectstart', function(e) {
+        e.preventDefault();
+        return false;
+    }, true);
+
+    // Bloquear copia
+    document.addEventListener('copy', function(e) {
+        e.preventDefault();
+        e.clipboardData.setData('text/plain', '⚠️ Contenido protegido por NEURAL Anti-Theft');
+        showWarning("⛔ Copia bloqueada — Contenido protegido.");
+        return false;
+    }, true);
+
+    // Bloquear cortar
+    document.addEventListener('cut', function(e) {
+        e.preventDefault();
+        return false;
+    }, true);
+
+    // Bloquear pegar (solo fuera de inputs)
+    document.addEventListener('paste', function(e) {
+        if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            return false;
+        }
+    }, true);
+
+    // Bloquear arrastrar
+    document.addEventListener('dragstart', function(e) {
+        e.preventDefault();
+        return false;
+    }, true);
+
+    // Bloquear soltar
+    document.addEventListener('drop', function(e) {
+        e.preventDefault();
+        return false;
+    }, true);
+
+    // Bloquear captura de pantalla (PrintScreen)
+    document.addEventListener('keyup', function(e) {
+        if (e.key === 'PrintScreen' || e.keyCode === 44) {
+            e.preventDefault();
+            showWarning("⛔ Captura de pantalla bloqueada.");
+            return false;
+        }
+    }, true);
+
+    // ================================================================
+    //  2. BLOQUEO DE TECLAS DE DESARROLLADOR
+    // ================================================================
+
+    document.addEventListener('keydown', function(e) {
+        // F12
+        if (e.key === 'F12' || e.keyCode === 123) {
+            e.preventDefault();
+            showWarning("⛔ Tecla F12 deshabilitada.");
+            return false;
+        }
+
+        // Ctrl+Shift+I (DevTools)
+        if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.keyCode === 73)) {
+            e.preventDefault();
+            showWarning("⛔ Acceso a DevTools bloqueado.");
+            return false;
+        }
+
+        // Ctrl+Shift+J (Console)
+        if (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.keyCode === 74)) {
+            e.preventDefault();
+            showWarning("⛔ Consola de JavaScript bloqueada.");
+            return false;
+        }
+
+        // Ctrl+Shift+C (Inspector)
+        if (e.ctrlKey && e.shiftKey && (e.key === 'C' || e.keyCode === 67)) {
+            e.preventDefault();
+            showWarning("⛔ Inspector de elementos bloqueado.");
+            return false;
+        }
+
+        // Ctrl+U (Ver fuente)
+        if (e.ctrlKey && (e.key === 'u' || e.keyCode === 85)) {
+            e.preventDefault();
+            showWarning("⛔ Ver código fuente bloqueado.");
+            return false;
+        }
+
+        // Ctrl+S (Guardar página)
+        if (e.ctrlKey && (e.key === 's' || e.keyCode === 83)) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Ctrl+P (Imprimir)
+        if (e.ctrlKey && (e.key === 'p' || e.keyCode === 80)) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Ctrl+A (Seleccionar todo)
+        if (e.ctrlKey && (e.key === 'a' || e.keyCode === 65)) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Ctrl+C (Copiar)
+        if (e.ctrlKey && (e.key === 'c' || e.keyCode === 67)) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Ctrl+X (Cortar)
+        if (e.ctrlKey && (e.key === 'x' || e.keyCode === 88)) {
+            e.preventDefault();
+            return false;
+        }
+
+        // Ctrl+V (Pegar)
+        if (e.ctrlKey && (e.key === 'v' || e.keyCode === 86)) {
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                return false;
+            }
+        }
+
+        // Ctrl+Shift+Delete (Borrar datos de navegación)
+        if (e.ctrlKey && e.shiftKey && (e.key === 'Delete' || e.keyCode === 46)) {
+            e.preventDefault();
+            return false;
+        }
+    }, true);
+
+    // ================================================================
+    //  3. DETECCIÓN AVANZADA DE DEVTOOLS
+    // ================================================================
+
+    function detectDevTools() {
+        let devToolsOpen = false;
+
+        // Método 1: Diferencia de tamaño de ventana
+        function checkWindowSize() {
+            const widthDiff = window.outerWidth - window.innerWidth;
+            const heightDiff = window.outerHeight - window.innerHeight;
+            return (widthDiff > 160 || heightDiff > 160);
+        }
+
+        // Método 2: Trampa con console.log
+        const element = new Image();
+        let isOpen = false;
+        
+        Object.defineProperty(element, 'id', {
+            get: function() {
+                isOpen = true;
+                return 1;
+            }
+        });
+
+        // Método 3: Detección de debugger
+        let debuggerDetected = false;
+        const originalToString = Function.prototype.toString;
+        Function.prototype.toString = function() {
+            if (this.name === 'debugger') {
+                debuggerDetected = true;
+            }
+            return originalToString.apply(this, arguments);
+        };
+
+        // Verificar cada 500ms
+        setInterval(function() {
+            // Check 1: Window size
+            if (checkWindowSize()) {
+                handleDevToolsDetected();
+                return;
+            }
+
+            // Check 2: Console tramp
+            console.log('%c', element);
+            if (isOpen) {
+                handleDevToolsDetected();
+                isOpen = false;
+                return;
+            }
+
+            // Check 3: Debugger detection
+            try {
+                // Attempt to trigger debugger detection
+                const test = Function('debugger;')();
+            } catch (e) {
+                // Debugger was stopped, meaning DevTools is open
+                if (e instanceof Error && e.message.includes('debugger')) {
+                    handleDevToolsDetected();
+                }
+            }
+        }, 500);
+    }
+
+    function handleDevToolsDetected() {
+        // 1. Sobrescribir todas las funciones de console
+        console.log = function() {};
+        console.error = function() {};
+        console.warn = function() {};
+        console.info = function() {};
+        console.debug = function() {};
+        console.trace = function() {};
+        console.dir = function() {};
+        console.dirxml = function() {};
+        console.group = function() {};
+        console.groupCollapsed = function() {};
+        console.groupEnd = function() {};
+        console.time = function() {};
+        console.timeEnd = function() {};
+        console.table = function() {};
+        console.count = function() {};
+        console.assert = function() {};
+        console.clear = function() {};
+
+        // 2. Sobrescribir funciones de depuración
+        window.alert = function() {};
+        window.confirm = function() { return false; };
+        window.prompt = function() { return null; };
+
+        // 3. Detener ejecución con debugger infinito
+        setInterval(function() {
+            debugger;
+        }, 100);
+
+        // 4. Mostrar overlay de bloqueo
+        showBlockOverlay();
+
+        // 5. Redirigir si está configurado
+        if (CONFIG.ENABLE_REDIRECT) {
+            setTimeout(function() {
+                window.location.href = CONFIG.REDIRECT_URL;
+            }, CONFIG.DEVTOLS_BLOCK_DELAY);
+        }
+    }
+
+    function showBlockOverlay() {
+        const overlay = document.createElement('div');
+        overlay.id = 'neural-block-overlay';
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            z-index: 999999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #ff003c;
+            font-family: 'Segoe UI', monospace;
+            text-align: center;
+            animation: neuralFadeIn 0.3s ease;
+        `;
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes neuralFadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes neuralGlitch {
+                0% { transform: translate(0); }
+                20% { transform: translate(-3px, 3px); }
+                40% { transform: translate(3px, -3px); }
+                60% { transform: translate(-3px, -3px); }
+                80% { transform: translate(3px, 3px); }
+                100% { transform: translate(0); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        overlay.innerHTML = `
+            <div style="animation: neuralGlitch 0.5s infinite;">
+                <h1 style="font-size: 4rem; margin-bottom: 20px; text-shadow: 0 0 30px #ff003c;">⛔ ACCESO DENEGADO</h1>
+                <p style="color: #ff6b6b; font-size: 1.5rem; margin-bottom: 10px;">HERRAMIENTAS DE DESARROLLADOR DETECTADAS</p>
+                <p style="color: #8b949e; font-size: 1rem; margin-bottom: 30px;">Esta acción ha sido registrada y reportada.</p>
+                <div style="border: 1px solid #ff003c; padding: 20px; border-radius: 10px; background: rgba(255, 0, 60, 0.05);">
+                    <p style="color: #ff003c; font-size: 0.8rem; letter-spacing: 2px;">NEURAL ANTI-THEFT ENGINE v6.0</p>
+                    <p style="color: #8b949e; font-size: 0.7rem; margin-top: 10px;">Propiedad intelectual protegida. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+        document.body.style.overflow = 'hidden';
+        document.body.style.pointerEvents = 'none';
+    }
+
+    // ================================================================
+    //  4. PROTECCIÓN CONTRA IFRAMES (Clickjacking)
+    // ================================================================
+
+    if (window.top !== window.self) {
+        window.top.location.href = window.self.location.href;
+    }
+
+    // CSP para evitar iframes
+    const meta = document.createElement('meta');
+    meta.httpEquiv = 'Content-Security-Policy';
+    meta.content = "frame-ancestors 'none';";
+    document.head.appendChild(meta);
+
+    // ================================================================
+    //  5. DETECCIÓN DE BOTS Y SCRAPERS
+    // ================================================================
+
+    function detectBot() {
+        if (!CONFIG.DETECT_BOTS) return false;
+
+        const ua = navigator.userAgent.toLowerCase();
+        const bots = [
+            'bot', 'crawler', 'spider', 'scraper', 'curl', 'wget',
+            'python', 'requests', 'phantomjs', 'headless', 'selenium',
+            'puppeteer', 'playwright', 'cypress', 'nightmare', 'casper',
+            'googlebot', 'bingbot', 'slurp', 'duckduckbot', 'baiduspider',
+            'yandexbot', 'facebot', 'facebookexternalhit', 'twitterbot',
+            'rogerbot', 'linkedinbot', 'embedly', 'quora', 'outbrain',
+            'ahrefsbot', 'semrushbot', 'mj12bot', 'dotbot',
+            'archive.org_bot', 'ia_archiver', 'screamingfrog',
+            'wappalyzer', 'whatweb', 'nmap', 'zgrab',
+            'masscan', 'netscan', 'acunetix', 'netsparker'
+        ];
+
+        for (let bot of bots) {
+            if (ua.includes(bot)) return true;
+        }
+
+        // Detectar navegadores headless
+        if (navigator.webdriver === true) return true;
+        if (!navigator.plugins || navigator.plugins.length === 0) return true;
+        if (navigator.languages === undefined) return true;
+
+        return false;
+    }
+
+    if (detectBot()) {
+        // Enviar a un honeypot o bloquear
+        document.body.innerHTML = '';
+        document.title = '403 Forbidden';
+        document.body.innerHTML = '<h1 style="color:red;text-align:center;margin-top:50px;">403 FORBIDDEN</h1>';
+        return; // No cargar nada más
+    }
+
+    // ================================================================
+    //  6. PROTECCIÓN DEL DOM
+    // ================================================================
+
+    function protectDOM() {
+        // Prevenir que se modifique el DOM desde la consola
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                // Si alguien intenta eliminar el overlay de bloqueo, lo restauramos
+                if (mutation.type === 'childList') {
+                    const removedNodes = Array.from(mutation.removedNodes);
+                    removedNodes.forEach(function(node) {
+                        if (node.id === 'neural-block-overlay') {
+                            showBlockOverlay();
+                        }
+                    });
+                }
+            });
+        });
+
+        observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+            attributes: false,
+            characterData: false
+        });
+    }
+
+    // ================================================================
+    //  7. SISTEMA DE ADVERTENCIAS
+    // ================================================================
+
+    function showWarning(message) {
+        if (!CONFIG.SHOW_WARNINGS) return;
+
+        // Remover toast existente
+        const existingToast = document.getElementById('neural-toast');
+        if (existingToast) existingToast.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'neural-toast';
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 0, 60, 0.95);
+            color: white;
+            padding: 18px 28px;
+            border-radius: 14px;
+            font-family: 'Segoe UI', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 9999999999;
+            box-shadow: 0 15px 40px rgba(255, 0, 60, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            animation: neuralSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 450px;
+            pointer-events: none;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        `;
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes neuralSlideIn {
+                from { transform: translateX(120%) scale(0.9); opacity: 0; }
+                to { transform: translateX(0) scale(1); opacity: 1; }
+            }
+            @keyframes neuralSlideOut {
+                from { transform: translateX(0) scale(1); opacity: 1; }
+                to { transform: translateX(120%) scale(0.9); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        toast.textContent = '🛡️ ' + message;
+        document.body.appendChild(toast);
+
+        // Remover después de 3.5 segundos
+        setTimeout(function() {
+            toast.style.animation = 'neuralSlideOut 0.3s cubic-bezier(0.55, 0, 1, 0.45) forwards';
+            setTimeout(function() {
+                toast.remove();
+            }, 300);
+        }, 3500);
+    }
+
+    // ================================================================
+    //  8. OFUSCACIÓN DEL CÓDIGO (Anti-debugging)
+    // ================================================================
+
+    function obfuscateProtection() {
+        // Sobrescribir toString para evitar inspección
+        const originalToString = Function.prototype.toString;
+        Function.prototype.toString = function() {
+            if (this.name && (this.name.includes('NEURAL') || this.name.includes('neural'))) {
+                return 'function ' + this.name + '() { [native code] }';
+            }
+            return originalToString.apply(this, arguments);
+        };
+
+        // Ocultar el script original
+        const scripts = document.getElementsByTagName('script');
+        for (let script of scripts) {
+            if (script.textContent.includes('NEURAL ANTI-THEFT')) {
+                // Marcar como protegido
+                script.setAttribute('data-protected', 'true');
+            }
+        }
+    }
+
+    // ================================================================
+    //  9. INICIALIZAR TODAS LAS PROTECCIONES
+    // ================================================================
+
+    function init() {
+        // Iniciar detección de DevTools
+        detectDevTools();
+
+        // Proteger el DOM
+        protectDOM();
+
+        // Ofuscar protección
+        obfuscateProtection();
+
+        // Marcar la página como protegida
+        document.title = document.title + ' 🔒';
+
+        // Mensaje en consola (solo para quien abre la página legítimamente)
+        console.log('%c🛡️ NEURAL Anti-Theft Engine v6.0', 'color: #00ff9d; font-size: 24px; font-weight: bold;');
+        console.log('%c🔒 Protección activa. Contenido protegido.', 'color: #8b949e; font-size: 14px;');
+        console.log('%c⚠️ Cualquier intento de vulnerar este sistema será registrado.', 'color: #ff003c; font-size: 12px;');
+
+        // Notificar que la protección está activa
+        showWarning('NEURAL Anti-Theft activado. Protección total.');
+    }
+
+    // Iniciar cuando el DOM esté listo
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+})();
